@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Library Sekolah</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Custom styles for a cleaner look */
+        .card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .btn {
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-secondary {
+            background-color: #10b981;
+            color: white;
+        }
+         .btn-secondary:hover {
+            background-color: #059669;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .btn-disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Login Section -->
+    <div id="login-section" class="flex items-center justify-center min-h-screen">
+        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
+            <div class="text-center">
+                <i class="fas fa-book-open fa-3x text-indigo-600"></i>
+                <h1 class="text-3xl font-bold mt-2">E-Library Sekolah</h1>
+                <p class="text-gray-500">Silakan login untuk melanjutkan</p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="username" name="username" required
+                           class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                           placeholder="siswa / admin">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" name="password" required
+                           class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                           placeholder="123 / admin">
+                </div>
+                 <p id="login-error" class="text-red-500 text-sm text-center hidden">Username atau password salah!</p>
+                <button type="submit" class="w-full btn btn-primary py-2 rounded-md font-semibold">Login</button>
+            </form>
+            <div class="text-xs text-center text-gray-400">
+                <p>Hint Siswa: username: `siswa`, pass: `123`</p>
+                <p>Hint Admin: username: `admin`, pass: `admin`</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Section (Hidden by default) -->
+    <div id="app-section" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+            <div class="flex items-center space-x-3">
+                 <i class="fas fa-book-open fa-2x text-indigo-600"></i>
+                 <h1 class="text-2xl font-bold">E-Library</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="welcome-message" class="text-gray-700 font-medium"></span>
+                <button id="logout-btn" class="btn btn-danger px-4 py-2 rounded-md text-sm font-semibold">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-4 sm:p-6 lg:p-8">
+            <!-- Search Bar -->
+            <div class="mb-8">
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="Cari buku berdasarkan judul atau penulis..."
+                           class="w-full p-4 pl-12 border border-gray-300 rounded-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Book List -->
+            <div id="book-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                <!-- Book cards will be inserted here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- E-book viewer modal -->
+    <div id="ebook-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg w-full max-w-4xl h-full max-h-[90vh] flex flex-col">
+            <div class="p-4 flex justify-between items-center border-b">
+                <h2 id="ebook-title" class="text-xl font-bold">Membaca E-Book</h2>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <div class="p-4 flex-grow overflow-y-auto">
+                 <p id="ebook-content" class="text-justify leading-relaxed">
+                    Konten e-book akan ditampilkan di sini. Untuk aplikasi demo ini, kami menampilkan teks placeholder...
+                 </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notification-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg w-full max-w-sm p-6 text-center shadow-xl">
+            <h3 id="notification-title" class="text-lg font-bold mb-2 text-gray-800">Pemberitahuan</h3>
+            <p id="notification-message" class="text-gray-600 mb-6"></p>
+            <button id="close-notification-btn" class="btn btn-primary px-8 py-2 rounded-md font-semibold">OK</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURATION ---
+            const MAX_BORROW_LIMIT = 2; // Maksimal 2 buku per siswa
+            const LOAN_DURATION_DAYS = 7; // Jangka waktu 7 hari
+
+            // --- DATA ---
+            const users = [
+                { username: 'siswa', password: '123', role: 'student' },
+                { username: 'admin', password: 'admin', role: 'admin' }
+            ];
+            
+            // Initial return date for demonstrating overdue feature
+            let overdueDate = new Date();
+            overdueDate.setDate(overdueDate.getDate() - 2); // 2 days ago
+            let validReturnDate = new Date();
+            validReturnDate.setDate(validReturnDate.getDate() + 5);
+
+            const books = [
+                { id: 1, title: 'Laskar Pelangi', author: 'Andrea Hirata', cover: 'https://placehold.co/300x450/6366f1/ffffff?text=Laskar+Pelangi', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 2, title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer', cover: 'https://placehold.co/300x450/10b981/ffffff?text=Bumi+Manusia', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 3, title: 'Negeri 5 Menara', author: 'Ahmad Fuadi', cover: 'https://placehold.co/300x450/f59e0b/ffffff?text=Negeri+5+Menara', status: 'Dipinjam', borrowedBy: 'siswa', borrowDate: new Date(), returnDate: validReturnDate },
+                { id: 4, title: 'Perahu Kertas', author: 'Dee Lestari', cover: 'https://placehold.co/300x450/8b5cf6/ffffff?text=Perahu+Kertas', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 5, title: 'Cantik Itu Luka', author: 'Eka Kurniawan', cover: 'https://placehold.co/300x450/ef4444/ffffff?text=Cantik+Itu+Luka', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 6, title: 'Pulang', author: 'Tere Liye', cover: 'https://placehold.co/300x450/3b82f6/ffffff?text=Pulang', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 7, title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari', cover: 'https://placehold.co/300x450/ec4899/ffffff?text=Ronggeng', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 8, title: 'Gadis Kretek', author: 'Ratih Kumala', cover: 'https://placehold.co/300x450/78716c/ffffff?text=Gadis+Kretek', status: 'Dipinjam', borrowedBy: 'other_student', borrowDate: new Date(new Date().setDate(new Date().getDate() - 10)), returnDate: overdueDate },
+                { id: 9, title: 'Saman', author: 'Ayu Utami', cover: 'https://placehold.co/300x450/65a30d/ffffff?text=Saman', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+                { id: 10, title: 'Amba', author: 'Laksmi Pamuntjak', cover: 'https://placehold.co/300x450/f97316/ffffff?text=Amba', status: 'Tersedia', borrowedBy: null, borrowDate: null, returnDate: null },
+            ];
+
+            let currentUser = null;
+
+            // --- DOM ELEMENTS ---
+            const loginSection = document.getElementById('login-section');
+            const appSection = document.getElementById('app-section');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const logoutBtn = document.getElementById('logout-btn');
+            const welcomeMessage = document.getElementById('welcome-message');
+            const bookList = document.getElementById('book-list');
+            const searchInput = document.getElementById('search-input');
+            const ebookModal = document.getElementById('ebook-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const ebookTitle = document.getElementById('ebook-title');
+            const notificationModal = document.getElementById('notification-modal');
+            const notificationMessage = document.getElementById('notification-message');
+            const closeNotificationBtn = document.getElementById('close-notification-btn');
+
+            // --- FUNCTIONS ---
+            
+            /**
+             * Formats a date object into a readable string (e.g., 16 Sep 2025).
+             */
+            function formatDate(dateObj) {
+                if (!dateObj) return 'N/A';
+                return new Date(dateObj).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            /**
+             * Shows a notification modal with a custom message.
+             */
+            function showNotification(message) {
+                notificationMessage.textContent = message;
+                notificationModal.classList.remove('hidden');
+            }
+
+            /**
+             * Generates HTML for loan details, visible to admin and borrowing student.
+             */
+            function generateLoanDetails(book) {
+                if (book.status !== 'Dipinjam') return '';
+
+                const isOverdue = new Date() > new Date(book.returnDate);
+                let detailsHTML = '<div class="text-xs text-gray-600 mb-3 border-t pt-3 mt-3 space-y-1">';
+
+                if (currentUser.role === 'admin') {
+                    detailsHTML += `
+                        <p><strong>Peminjam:</strong> ${book.borrowedBy}</p>
+                        <p><strong>Tgl Pinjam:</strong> ${formatDate(book.borrowDate)}</p>
+                        <p class="${isOverdue ? 'text-red-600 font-bold' : ''}">
+                            <strong>Wajib Kembali:</strong> ${formatDate(book.returnDate)}
+                            ${isOverdue ? ' (Terlambat)' : ''}
+                        </p>
+                    `;
+                } else if (book.borrowedBy === currentUser.username) {
+                     detailsHTML += `
+                        <p><strong>Tgl Pinjam:</strong> ${formatDate(book.borrowDate)}</p>
+                         <p class="${isOverdue ? 'text-red-600 font-bold' : ''}">
+                            <strong>Wajib Kembali:</strong> ${formatDate(book.returnDate)}
+                             ${isOverdue ? ' (Terlambat!)' : ''}
+                        </p>
+                    `;
+                } else {
+                    return ''; // Don't show details to other students
+                }
+
+                detailsHTML += '</div>';
+                return detailsHTML;
+            }
+            
+            /**
+             * Renders the list of books based on current data and search filter.
+             */
+            function renderBooks(filter = '') {
+                bookList.innerHTML = '';
+                const filteredBooks = books.filter(book =>
+                    book.title.toLowerCase().includes(filter.toLowerCase()) ||
+                    book.author.toLowerCase().includes(filter.toLowerCase())
+                );
+
+                if(filteredBooks.length === 0) {
+                    bookList.innerHTML = `<p class="text-center text-gray-500 col-span-full">Buku tidak ditemukan.</p>`;
+                    return;
+                }
+
+                filteredBooks.forEach(book => {
+                    const isBorrowed = book.status === 'Dipinjam';
+                    const isOverdue = isBorrowed && (new Date() > new Date(book.returnDate));
+                    
+                    const card = document.createElement('div');
+                    card.className = `card rounded-lg overflow-hidden shadow-lg flex flex-col ${isOverdue && currentUser.role === 'admin' ? 'border-2 border-red-500' : ''}`;
+                    card.innerHTML = `
+                        <img src="${book.cover}" alt="${book.title}" class="w-full h-64 object-cover">
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="text-lg font-bold mb-1 truncate">${book.title}</h3>
+                            <p class="text-sm text-gray-600 mb-3">${book.author}</p>
+                            <div class="mt-auto">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${isBorrowed ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                                        ${book.status}
+                                    </span>
+                                </div>
+                                ${generateLoanDetails(book)}
+                                <div class="grid gap-2">
+                                    ${generateButtons(book)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    bookList.appendChild(card);
+                });
+                
+                attachButtonListeners();
+            }
+            
+            /**
+             * Generates action buttons for a book card based on user role and book status.
+             */
+            function generateButtons(book) {
+                if (currentUser.role === 'admin') {
+                    return `<button class="btn btn-disabled w-full py-1.5 rounded-md text-sm">Mode Pantau Admin</button>`;
+                }
+
+                const isBorrowed = book.status === 'Dipinjam';
+                const isBorrowedByCurrentUser = isBorrowed && book.borrowedBy === currentUser.username;
+                
+                let buttons = '';
+
+                if (isBorrowedByCurrentUser) {
+                     buttons += `<button data-action="read" data-book-id="${book.id}" class="btn btn-secondary w-full py-1.5 rounded-md text-sm font-semibold">Baca E-Book</button>`;
+                     buttons += `<button data-action="return" data-book-id="${book.id}" class="btn btn-danger w-full py-1.5 rounded-md text-sm font-semibold">Kembalikan</button>`;
+                } else if (isBorrowed) {
+                     buttons += `<button class="btn btn-disabled w-full py-1.5 rounded-md text-sm">Tidak Tersedia</button>`;
+                } else {
+                     buttons += `<button data-action="borrow" data-book-id="${book.id}" class="btn btn-primary w-full py-1.5 rounded-md text-sm font-semibold">Pinjam</button>`;
+                }
+
+                return buttons;
+            }
+
+            /**
+             * Attaches event listeners to all book action buttons.
+             */
+            function attachButtonListeners() {
+                 document.querySelectorAll('[data-action]').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const action = e.currentTarget.dataset.action;
+                        const bookId = parseInt(e.currentTarget.dataset.bookId, 10);
+                        handleBookAction(action, bookId);
+                    });
+                });
+            }
+
+            /**
+             * Handles book-related actions like borrow, return, and read.
+             */
+            function handleBookAction(action, bookId) {
+                const book = books.find(b => b.id === bookId);
+                if (!book) return;
+
+                switch (action) {
+                    case 'borrow':
+                        const currentlyBorrowedCount = books.filter(b => b.borrowedBy === currentUser.username).length;
+                        if (currentlyBorrowedCount >= MAX_BORROW_LIMIT) {
+                            showNotification(`Anda telah mencapai batas maksimal peminjaman (${MAX_BORROW_LIMIT} buku). Kembalikan buku lain terlebih dahulu.`);
+                            return;
+                        }
+
+                        book.status = 'Dipinjam';
+                        book.borrowedBy = currentUser.username;
+                        book.borrowDate = new Date();
+                        const returnDate = new Date();
+                        returnDate.setDate(returnDate.getDate() + LOAN_DURATION_DAYS);
+                        book.returnDate = returnDate;
+                        break;
+                    case 'return':
+                        book.status = 'Tersedia';
+                        book.borrowedBy = null;
+                        book.borrowDate = null;
+                        book.returnDate = null;
+                        break;
+                    case 'read':
+                        ebookTitle.textContent = `Membaca: ${book.title}`;
+                        ebookModal.classList.remove('hidden');
+                        break;
+                }
+                renderBooks(searchInput.value); // Re-render to update UI
+            }
+
+            /**
+             * Handles user login.
+             */
+            function handleLogin(event) {
+                event.preventDefault();
+                const username = loginForm.username.value;
+                const password = loginForm.password.value;
+                const user = users.find(u => u.username === username && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    loginSection.classList.add('hidden');
+                    appSection.classList.remove('hidden');
+                    welcomeMessage.textContent = `Selamat datang, ${currentUser.username}!`;
+                    renderBooks();
+                    loginError.classList.add('hidden');
+                } else {
+                    loginError.classList.remove('hidden');
+                }
+            }
+            
+            /**
+             * Handles user logout.
+             */
+            function handleLogout() {
+                currentUser = null;
+                loginSection.classList.remove('hidden');
+                appSection.classList.add('hidden');
+                loginForm.reset();
+            }
+
+            // --- EVENT LISTENERS ---
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            searchInput.addEventListener('input', () => renderBooks(searchInput.value));
+            closeModalBtn.addEventListener('click', () => ebookModal.classList.add('hidden'));
+            closeNotificationBtn.addEventListener('click', () => notificationModal.classList.add('hidden'));
+
+        });
+    </script>
+</body>
+</html>
